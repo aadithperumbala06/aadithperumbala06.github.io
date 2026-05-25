@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aadith Perumbala | Mechanical Engineer</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-primary:    #080808;
+    --bg-secondary:  #0f0f0f;
+    --bg-card:       #111111;
+    --accent:        #b0b0b0;
+    --accent-bright: #e0e0e0;
+    --accent-dim:    #606060;
+    --glow:          rgba(200, 200, 200, 0.07);
+    --text-primary:  #f0f0f0;
+    --text-secondary:#a0a0a0;
+    --text-muted:    #505050;
+    --border:        rgba(255, 255, 255, 0.07);
+    --border-hover:  rgba(255, 255, 255, 0.2);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    line-height: 1.6;
+    cursor: none;
+  }
+
+  /* ── CUSTOM CURSOR ── */
+  #cursor-dot {
+    position: fixed;
+    width: 7px; height: 7px;
+    background: var(--accent-bright);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    mix-blend-mode: difference;
+  }
+  #cursor-ring {
+    position: fixed;
+    width: 30px; height: 30px;
+    border: 1px solid rgba(200,200,200,0.35);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: width 0.2s ease, height 0.2s ease, border-color 0.2s ease;
+  }
+
+  /* ── CANVAS ── */
+  #canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 18px 64px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(8, 8, 8, 0.7);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  /* SVG logo element transitions */
+  .nav-logo .logo-outer  { transition: stroke 0.35s ease; }
+  .nav-logo .logo-inner  { transition: stroke 0.35s ease; }
+  .nav-logo .logo-ticks  { transition: stroke 0.35s ease; }
+  .nav-logo .logo-dots   { transition: fill 0.35s ease; }
+  .nav-logo .logo-letters { transition: stroke 0.35s ease, filter 0.35s ease; }
+
+  .nav-logo:hover .logo-outer   { stroke: #888888; }
+  .nav-logo:hover .logo-inner   { stroke: #383838; }
+  .nav-logo:hover .logo-ticks   { stroke: #909090; }
+  .nav-logo:hover .logo-dots    { fill: #606060; }
+  .nav-logo:hover .logo-letters { stroke: #ffffff; filter: drop-shadow(0 0 6px rgba(255,255,255,0.35)); }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.8rem; font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: color 0.25s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--accent);
+    transition: width 0.3s ease;
+  }
+  .nav-links a:hover { color: var(--accent-bright); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* ── HERO ── */
+  #hero {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center;
+    padding: 120px 10% 80px;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-size: 0.75rem; font-weight: 700;
+    letter-spacing: 0.28em; text-transform: uppercase;
+    color: var(--accent-dim);
+    margin-bottom: 24px;
+    opacity: 0; animation: fadeUp 0.8s ease 0.2s forwards;
+  }
+  .hero-eyebrow::before, .hero-eyebrow::after {
+    content: ''; display: inline-block;
+    width: 30px; height: 1px; background: var(--accent-dim);
+  }
+  .hero-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(3.5rem, 9vw, 8rem);
+    font-weight: 700; line-height: 1.0;
+    margin-bottom: 22px; letter-spacing: -0.02em;
+    opacity: 0; animation: fadeUp 0.8s ease 0.35s forwards;
+  }
+  .hero-name span {
+    background: linear-gradient(135deg, #ffffff 0%, #c0c0c0 40%, #888888 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .hero-title {
+    font-size: clamp(0.85rem, 1.8vw, 1.1rem);
+    color: var(--text-muted); font-weight: 400;
+    margin-bottom: 28px; letter-spacing: 0.06em;
+    opacity: 0; animation: fadeUp 0.8s ease 0.5s forwards;
+  }
+  .hero-desc {
+    max-width: 520px; font-size: 0.95rem;
+    color: var(--text-secondary); line-height: 1.85;
+    margin-bottom: 44px;
+    opacity: 0; animation: fadeUp 0.8s ease 0.65s forwards;
+  }
+  .hero-cta {
+    display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
+    opacity: 0; animation: fadeUp 0.8s ease 0.8s forwards;
+  }
+  .btn {
+    padding: 13px 30px; font-size: 0.83rem; font-weight: 600;
+    letter-spacing: 0.08em; border-radius: 7px;
+    text-decoration: none; transition: all 0.3s ease; cursor: none;
+  }
+  .btn-primary {
+    background: var(--accent-bright); color: #080808;
+    border: 1px solid var(--accent-bright);
+  }
+  .btn-primary:hover {
+    background: #fff; transform: translateY(-2px);
+    box-shadow: 0 0 36px rgba(220,220,220,0.2);
+  }
+  .btn-outline {
+    background: transparent; color: var(--accent);
+    border: 1px solid var(--border-hover);
+  }
+  .btn-outline:hover {
+    background: rgba(255,255,255,0.05);
+    border-color: var(--accent); color: var(--accent-bright);
+    transform: translateY(-2px);
+  }
+
+  /* Tools strip */
+  .tools-strip {
+    width: 100%; margin-top: 72px; padding-top: 40px;
+    border-top: 1px solid var(--border);
+    opacity: 0; animation: fadeUp 0.8s ease 1s forwards;
+    display: flex; flex-direction: column; align-items: center; gap: 18px;
+  }
+  .tools-label {
+    font-size: 0.68rem; font-weight: 700;
+    letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .tools-row {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+  }
+  .tool-chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 16px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-size: 0.8rem; font-weight: 500;
+    color: var(--text-secondary);
+    transition: all 0.25s ease; white-space: nowrap;
+  }
+  .tool-chip:hover {
+    background: rgba(255,255,255,0.07);
+    border-color: rgba(255,255,255,0.18);
+    color: var(--accent-bright); transform: translateY(-2px);
+  }
+  .tool-chip-dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--accent-dim); flex-shrink: 0;
+  }
+
+  /* ── SHARED ── */
+  .wrapper { position: relative; z-index: 1; }
+  .inner { max-width: 1180px; margin: 0 auto; padding: 0 64px; }
+  .section-pad { padding: 110px 0; }
+  .alt-bg {
+    background: linear-gradient(180deg,
+      transparent 0%, rgba(18,18,18,0.6) 15%,
+      rgba(18,18,18,0.6) 85%, transparent 100%);
+  }
+  .section-eyebrow {
+    font-size: 0.72rem; font-weight: 700;
+    letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--accent-dim); margin-bottom: 12px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-eyebrow::before {
+    content: ''; display: inline-block;
+    width: 20px; height: 1px; background: var(--accent-dim);
+  }
+  .section-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.9rem, 3.5vw, 2.6rem);
+    font-weight: 700; line-height: 1.15; margin-bottom: 56px;
+  }
+  .section-title span {
+    background: linear-gradient(125deg, #e0e0e0, #888);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .reveal {
+    opacity: 0; transform: translateY(26px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── ABOUT ── */
+  .about-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 64px; align-items: start; }
+  .about-text p { color: var(--text-secondary); font-size: 0.96rem; line-height: 1.85; margin-bottom: 18px; }
+  .about-text strong { color: var(--accent-bright); font-weight: 600; }
+  .edu-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 28px 30px; margin-bottom: 20px;
+    transition: all 0.3s ease; position: relative; overflow: hidden;
+  }
+  .edu-card::after {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1.5px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    transform: scaleX(0); transform-origin: center; transition: transform 0.4s ease;
+  }
+  .edu-card:hover::after { transform: scaleX(1); }
+  .edu-card:hover { border-color: var(--border-hover); box-shadow: 0 0 40px var(--glow); transform: translateY(-2px); }
+  .edu-school { font-family: 'Space Grotesk', sans-serif; font-size: 1.05rem; font-weight: 700; margin-bottom: 5px; }
+  .edu-degree { font-size: 0.875rem; color: var(--accent); font-weight: 600; margin-bottom: 8px; }
+  .edu-detail { font-size: 0.82rem; color: var(--text-muted); line-height: 1.6; }
+  .award {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(180,180,180,0.06); border: 1px solid rgba(180,180,180,0.18);
+    color: var(--accent); padding: 7px 14px; border-radius: 100px;
+    font-size: 0.78rem; font-weight: 700; margin-top: 14px; letter-spacing: 0.04em;
+  }
+
+  /* ── PROJECT TABS ── */
+  .project-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 44px;
+  }
+
+  .proj-tab {
+    padding: 8px 22px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    cursor: none;
+    transition: all 0.25s ease;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .proj-tab:hover {
+    border-color: var(--border-hover);
+    color: var(--text-secondary);
+  }
+
+  .proj-tab.active {
+    background: rgba(255,255,255,0.07);
+    border-color: var(--accent);
+    color: var(--accent-bright);
+  }
+
+  .projects-grid.transitioning .project-card {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  /* ── PROJECT CARDS (collapsed) ── */
+  .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 20px; }
+
+  .project-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 26px 28px;
+    cursor: none;
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative; overflow: hidden;
+    opacity: 0; transform: translateY(28px);
+  }
+  .project-card.visible { opacity: 1; transform: translateY(0); }
+
+  .project-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1.5px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    transform: scaleX(0); transform-origin: center; transition: transform 0.4s ease;
+  }
+  .project-card:hover::before { transform: scaleX(1); }
+  .project-card:hover {
+    border-color: var(--border-hover);
+    box-shadow: 0 20px 56px rgba(0,0,0,0.55), 0 0 32px var(--glow);
+    transform: translateY(-5px);
+  }
+
+  .project-header {
+    display: flex; justify-content: space-between;
+    align-items: flex-start; margin-bottom: 16px;
+  }
+  .project-icon {
+    width: 42px; height: 42px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.25rem; flex-shrink: 0;
+  }
+  .project-badge {
+    font-size: 0.66rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--text-muted);
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    padding: 4px 10px; border-radius: 100px;
+  }
+  .project-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.05rem; font-weight: 700;
+    line-height: 1.3; margin-bottom: 5px;
+    color: var(--text-primary);
+  }
+  .project-org {
+    font-size: 0.75rem; color: var(--accent);
+    font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.05em; margin-bottom: 16px;
+  }
+  .metrics { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 20px; }
+  .metric {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(160,160,160,0.06);
+    border: 1px solid rgba(160,160,160,0.14);
+    border-radius: 6px; padding: 4px 10px;
+    font-size: 0.75rem; color: var(--accent-bright); font-weight: 700;
+  }
+  .metric-dot { width: 4px; height: 4px; background: var(--accent); border-radius: 50%; flex-shrink: 0; }
+
+  .card-open-hint {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--text-muted);
+    transition: color 0.25s;
+  }
+  .project-card:hover .card-open-hint { color: var(--accent); }
+  .card-open-hint svg { transition: transform 0.25s ease; }
+  .project-card:hover .card-open-hint svg { transform: translateX(4px); }
+
+  /* ── MODAL ── */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 500;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .modal-backdrop.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: #121212;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    width: 100%; max-width: 680px;
+    max-height: 88vh;
+    overflow-y: auto;
+    transform: translateY(30px) scale(0.97);
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-dim) transparent;
+  }
+  .modal-backdrop.open .modal { transform: translateY(0) scale(1); }
+
+  .modal-close {
+    position: sticky; top: 0; left: 0; right: 0;
+    display: flex; justify-content: flex-end;
+    padding: 20px 24px 0;
+    z-index: 10;
+    background: linear-gradient(180deg, #121212 60%, transparent);
+  }
+  .modal-close-btn {
+    width: 36px; height: 36px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: none; transition: all 0.2s ease;
+    color: var(--text-muted);
+    font-size: 1.1rem; line-height: 1;
+  }
+  .modal-close-btn:hover { background: rgba(255,255,255,0.12); color: var(--text-primary); }
+
+  .modal-body { padding: 4px 36px 36px; }
+
+  .modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+  .modal-icon {
+    width: 52px; height: 52px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; flex-shrink: 0;
+  }
+  .modal-badge {
+    font-size: 0.68rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--text-muted);
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    padding: 5px 12px; border-radius: 100px;
+    align-self: flex-start;
+  }
+  .modal-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.45rem; font-weight: 700;
+    line-height: 1.25; margin-bottom: 6px;
+    color: var(--text-primary);
+  }
+  .modal-org {
+    font-size: 0.8rem; color: var(--accent);
+    font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.06em; margin-bottom: 24px;
+  }
+
+  /* image strip */
+  .modal-images {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 10px; margin-bottom: 28px;
+  }
+  .modal-img-real {
+    aspect-ratio: 16/10;
+    border-radius: 10px;
+    overflow: hidden;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .modal-img-placeholder {
+    aspect-ratio: 16/10;
+    background: rgba(255,255,255,0.03);
+    border: 1px dashed rgba(255,255,255,0.1);
+    border-radius: 10px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 6px;
+    color: var(--text-muted); font-size: 0.72rem;
+    font-weight: 500; letter-spacing: 0.05em;
+    text-align: center; padding: 12px;
+    transition: all 0.2s ease;
+  }
+  .modal-img-placeholder:hover {
+    background: rgba(255,255,255,0.05);
+    border-color: rgba(255,255,255,0.2);
+    color: var(--text-secondary);
+  }
+  .modal-img-placeholder svg { opacity: 0.4; }
+
+  .modal-section-label {
+    font-size: 0.68rem; font-weight: 800;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--accent-dim); margin-bottom: 10px;
+  }
+  .modal-desc {
+    font-size: 0.9rem; color: var(--text-secondary);
+    line-height: 1.8; margin-bottom: 28px;
+  }
+  .modal-metrics { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+  .modal-metric {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(160,160,160,0.06);
+    border: 1px solid rgba(160,160,160,0.16);
+    border-radius: 7px; padding: 6px 13px;
+    font-size: 0.8rem; color: var(--accent-bright); font-weight: 700;
+  }
+  .modal-metric-dot { width: 5px; height: 5px; background: var(--accent); border-radius: 50%; flex-shrink: 0; }
+  .modal-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+  .modal-tag {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    padding: 5px 12px; border-radius: 6px;
+    font-size: 0.78rem; font-weight: 500;
+  }
+  .modal-divider {
+    height: 1px; background: var(--border); margin: 24px 0;
+  }
+
+  /* ── EXPERIENCE TIMELINE ── */
+  .timeline { position: relative; padding-left: 44px; }
+  .timeline::before {
+    content: ''; position: absolute; left: 0; top: 6px; bottom: 6px;
+    width: 1px;
+    background: linear-gradient(180deg, var(--accent) 0%, var(--accent-dim) 60%, transparent 100%);
+  }
+  .tl-item {
+    position: relative; margin-bottom: 52px;
+    opacity: 0; transform: translateX(-18px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .tl-item.visible { opacity: 1; transform: translateX(0); }
+  .tl-dot {
+    position: absolute; left: -50px; top: 5px;
+    width: 12px; height: 12px;
+    background: var(--accent); border-radius: 50%;
+    box-shadow: 0 0 12px rgba(180,180,180,0.4);
+    border: 2px solid var(--bg-primary);
+  }
+  .tl-date { font-size: 0.74rem; font-weight: 700; color: var(--accent-dim); text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 7px; }
+  .tl-role { font-family: 'Space Grotesk', sans-serif; font-size: 1.12rem; font-weight: 700; margin-bottom: 3px; color: var(--text-primary); }
+  .tl-company { font-size: 0.86rem; color: var(--accent); font-weight: 600; margin-bottom: 14px; }
+  .tl-points { list-style: none; }
+  .tl-points li { font-size: 0.875rem; color: var(--text-secondary); line-height: 1.75; padding-left: 18px; position: relative; margin-bottom: 8px; }
+  .tl-points li::before { content: '›'; position: absolute; left: 0; color: var(--accent-dim); font-size: 1.1rem; line-height: 1.5; font-weight: 700; }
+
+  /* ── SKILLS ── */
+  .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 20px; }
+  .skill-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 13px; padding: 22px 24px; transition: all 0.3s ease;
+  }
+  .skill-card:hover { border-color: var(--border-hover); box-shadow: 0 0 30px var(--glow); transform: translateY(-2px); }
+  .skill-card-title { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent-dim); margin-bottom: 14px; }
+  .skill-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+  .pill {
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    color: var(--text-secondary); padding: 5px 12px;
+    border-radius: 6px; font-size: 0.79rem; font-weight: 500; transition: all 0.2s ease;
+  }
+  .pill:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.18); color: var(--accent-bright); }
+
+  /* ── CONTACT ── */
+  .contact-wrap { text-align: center; }
+  .contact-subtitle { max-width: 480px; margin: 0 auto 48px; color: var(--text-secondary); font-size: 0.96rem; line-height: 1.8; }
+  .contact-links { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+  .contact-link {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 13px 24px; background: var(--bg-card);
+    border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text-secondary); text-decoration: none;
+    font-size: 0.86rem; font-weight: 500; transition: all 0.3s ease;
+  }
+  .contact-link:hover { border-color: var(--border-hover); color: var(--accent-bright); box-shadow: 0 0 24px var(--glow); transform: translateY(-2px); }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 26px 64px;
+    display: flex; justify-content: space-between; align-items: center;
+    color: var(--text-muted); font-size: 0.78rem;
+  }
+  footer span { color: var(--accent); font-weight: 600; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg-primary); }
+  ::-webkit-scrollbar-thumb { background: var(--accent-dim); border-radius: 2px; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { gap: 22px; }
+    #hero { padding: 130px 6% 70px; }
+    .inner { padding: 0 24px; }
+    .about-grid { grid-template-columns: 1fr; gap: 40px; }
+    footer { flex-direction: column; gap: 8px; text-align: center; padding: 24px; }
+    .modal-body { padding: 4px 24px 28px; }
+    .modal-images { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 600px) {
+    .nav-links { display: none; }
+    .projects-grid { grid-template-columns: 1fr; }
+    .skills-grid { grid-template-columns: 1fr; }
+    body { cursor: auto; }
+    #cursor-dot, #cursor-ring { display: none; }
+    .modal-images { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+<canvas id="canvas"></canvas>
+
+<!-- ░░░ NAV ░░░ -->
+<nav id="nav">
+  <a class="nav-logo" href="#hero" aria-label="Aadith Perumbala, home">
+    <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+      <!-- Outer diamond frame -->
+      <polygon class="logo-outer"
+        points="24,2 46,24 24,46 2,24"
+        stroke="#484848" stroke-width="0.9"/>
+
+      <!-- Corner tick marks extending outward from each vertex -->
+      <g class="logo-ticks" stroke="#5c5c5c" stroke-width="1.3" stroke-linecap="round">
+        <line x1="24" y1="0"  x2="24" y2="2"/>   <!-- top -->
+        <line x1="46" y1="24" x2="48" y2="24"/>  <!-- right -->
+        <line x1="24" y1="46" x2="24" y2="48"/>  <!-- bottom -->
+        <line x1="0"  y1="24" x2="2"  y2="24"/>  <!-- left -->
+      </g>
+
+      <!-- Inner accent diamond -->
+      <polygon class="logo-inner"
+        points="24,9 39,24 24,39 9,24"
+        stroke="#242424" stroke-width="0.7"/>
+
+      <!-- Small accent dots at inner diamond vertices -->
+      <g class="logo-dots" fill="#363636">
+        <circle cx="24" cy="9"  r="1.1"/>
+        <circle cx="39" cy="24" r="1.1"/>
+        <circle cx="24" cy="39" r="1.1"/>
+        <circle cx="9"  cy="24" r="1.1"/>
+      </g>
+
+      <!-- Geometric letter A
+           Legs: bottom-left (8,33) → apex (15,15) → bottom-right (22,33)
+           Crossbar: (10.5,27) → (19.5,27)                               -->
+      <g class="logo-letters" stroke="#cccccc" stroke-width="1.7"
+         stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="8,33 15,15 22,33"/>
+        <line x1="10.8" y1="27" x2="19.2" y2="27"/>
+
+        <!-- Geometric letter P
+             Vertical stroke: (25,15) → (25,33)
+             Rectangular bowl: (25,15)→(36,15)→(36,24)→(25,24)           -->
+        <line x1="25" y1="15" x2="25" y2="33"/>
+        <polyline points="25,15 36,15 36,24 25,24"/>
+      </g>
+
+    </svg>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#skills">Skills</a></li>
+  </ul>
+  <a href="#contact" class="btn btn-outline" style="font-size:0.82rem;padding:8px 20px;letter-spacing:0.04em;">Contact</a>
+</nav>
+
+<!-- ░░░ HERO ░░░ -->
+<div id="hero">
+  <div class="hero-eyebrow">Mechanical Engineering @ UT Austin</div>
+  <h1 class="hero-name">Aadith<br><span>Perumbala</span></h1>
+  <p class="hero-title">Mechanical Design &nbsp;·&nbsp; Composites &amp; Structures &nbsp;·&nbsp; Mechanisms &amp; Controls &nbsp;·&nbsp; Precision Manufacturing</p>
+  <p class="hero-desc">Making humanity better, one project at a time, from the Forty Acres to wherever the hardest problems live. Hook 'em. 🤘</p>
+  <div class="hero-cta">
+    <a href="#projects" class="btn btn-primary">View My Work</a>
+    <a href="#contact" class="btn btn-outline">Get In Touch</a>
+  </div>
+  <div class="tools-strip">
+    <span class="tools-label">Tools &amp; Technologies</span>
+    <div class="tools-row">
+      <span class="tool-chip"><span class="tool-chip-dot"></span>SolidWorks</span>
+      <span class="tool-chip"><span class="tool-chip-dot"></span>Ansys Fluent</span>
+      <span class="tool-chip"><span class="tool-chip-dot"></span>Creo</span>
+      <span class="tool-chip"><span class="tool-chip-dot"></span>CATIA</span>
+      <span class="tool-chip"><span class="tool-chip-dot"></span>AutoCAD</span>
+      <span class="tool-chip"><span class="tool-chip-dot"></span>Python</span>
+      <span class="tool-chip"><span class="tool-chip-dot"></span>MATLAB</span>
+      <span class="tool-chip"><span class="tool-chip-dot"></span>SQL</span>
+      <span class="tool-chip"><span class="tool-chip-dot"></span>C++</span>
+      <span class="tool-chip"><span class="tool-chip-dot"></span>Autodesk Inventor</span>
+      <span class="tool-chip"><span class="tool-chip-dot"></span>GD&amp;T</span>
+    </div>
+  </div>
+  <div class="tools-strip" style="margin-top:14px;">
+    <span class="tools-label">Manufacturing &amp; Hardware</span>
+    <div class="tools-row">
+      <span class="tool-chip"><span class="tool-chip-dot"></span>Lathe</span>
+      <span class="tool-chip"><span class="tool-chip-dot"></span>Mill</span>
+      <span class="tool-chip"><span class="tool-chip-dot"></span>Band Saw</span>
+      <span class="tool-chip"><span class="tool-chip-dot"></span>Drill Press</span>
+      <span class="tool-chip"><span class="tool-chip-dot"></span>Angle Grinder</span>
+      <span class="tool-chip"><span class="tool-chip-dot"></span>FDM 3D Printing</span>
+      <span class="tool-chip"><span class="tool-chip-dot"></span>Resin 3D Printing</span>
+      <span class="tool-chip"><span class="tool-chip-dot"></span>Composite Layup</span>
+      <span class="tool-chip"><span class="tool-chip-dot"></span>Vacuum Bagging</span>
+    </div>
+  </div>
+</div>
+
+<!-- ░░░ ABOUT ░░░ -->
+<div class="wrapper alt-bg" id="about">
+  <div class="inner section-pad">
+    <div class="section-eyebrow reveal">Background</div>
+    <h2 class="section-title reveal">About <span>Me</span></h2>
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p>I'm a <strong>Mechanical Engineering student</strong> at UT Austin, but more than that, I'm someone who genuinely loves building things. There's something about taking an idea from a sketch to a physical object that never gets old for me. I care deeply about engineering that actually matters, systems that make people's lives better, that push what's possible, that leave something real behind.</p>
+        <p>When I'm not in the lab or at the shop, you'll find me out exploring Austin, whether that's finding a new spot on South Congress, catching a sunrise run along the trails, or losing my voice in a packed Darrell K Royal stadium on a fall Saturday. This city has a way of making everything feel bigger and more alive, and I think that energy bleeds into the work.</p>
+        <p>I'm drawn to problems that don't have easy answers. The ones where you have to care enough to dig past the obvious solution and find something better. That drive is what gets me to the shop at odd hours and keeps me iterating long after good enough would've been fine.</p>
+      </div>
+      <div class="reveal">
+        <div class="edu-card">
+          <div class="edu-school">The University of Texas at Austin</div>
+          <div class="edu-degree">B.S. Mechanical Engineering / Engineering Honors</div>
+          <div class="edu-detail">Minor: Advanced Mathematics &nbsp;·&nbsp; GPA: 3.70 / 4.00</div>
+          <div class="edu-detail">Expected May 2028</div>
+          <div class="edu-detail" style="margin-top:6px">Orgs: Longhorn Racing, ASME, Texas Wranglers</div>
+          <div class="award">🏆 &nbsp;Virginia &amp; Ernest Cockrell Jr. Scholarship in Engineering</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ░░░ PROJECTS ░░░ -->
+<div class="wrapper" id="projects">
+  <div class="inner section-pad">
+    <div class="section-eyebrow reveal">Engineering Work</div>
+    <h2 class="section-title reveal">Featured <span>Projects</span></h2>
+    <div class="project-tabs reveal">
+      <button class="proj-tab active" data-cat="all">All</button>
+      <button class="proj-tab" data-cat="mechanical">Mechanical &amp; Structures</button>
+      <button class="proj-tab" data-cat="manufacturing">Manufacturing</button>
+      <button class="proj-tab" data-cat="software">Software &amp; Data</button>
+    </div>
+    <div class="projects-grid" id="projects-grid">
+      <!-- Cards injected by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- ░░░ EXPERIENCE ░░░ -->
+<div class="wrapper alt-bg" id="experience">
+  <div class="inner section-pad">
+    <div class="section-eyebrow reveal">Career Path</div>
+    <h2 class="section-title reveal">Work <span>Experience</span></h2>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-date">August 2024 – Present</div>
+        <div class="tl-role">Aerodynamics & Structures Engineer</div>
+        <div class="tl-company">Longhorn Racing Solar &nbsp;·&nbsp; UT Austin</div>
+        <ul class="tl-points">
+          <li>Led aeroshell CFD optimization campaign across 105+ Ansys Fluent iterations, achieving Cd ≈ 0.10, competitive with top-tier solar racing vehicles</li>
+          <li>Built full 3D parametric surface model of the aeroshell in SolidWorks, integrating driver ergonomics, structural spar placement, and mold tooling constraints</li>
+          <li>Fabricated aeroshell composite layup using wet layup and vacuum bagging techniques, managing fiber orientation and resin saturation across multi-panel mold geometry</li>
+          <li>Designed dual rotary latch and Bowden cable release system and anti-droop suspension mechanism, both validated under race-condition loading</li>
+        </ul>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-date">June 2025 – August 2025</div>
+        <div class="tl-role">Mechanical Engineering Intern</div>
+        <div class="tl-company">RWE Clean Energy &nbsp;·&nbsp; Austin, TX</div>
+        <ul class="tl-points">
+          <li>Analyzed 10,000+ maintenance notifications using SQL and Python to develop a simplified turbine failure prioritization algorithm across 3 defined triage options</li>
+          <li>Built an end-to-end automated blade damage classification system, rules engine, technical documentation, technician training, and composite failure-mode analysis, aligned to business risk tolerance</li>
+          <li>Performed root cause analysis and RCCA on blade failures, investigating damage mechanics, composite construction, aerodynamic loading, and advanced repair techniques</li>
+        </ul>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-date">January 2025 – May 2025</div>
+        <div class="tl-role">Undergraduate Research Assistant</div>
+        <div class="tl-company">Walker Dept. of Mechanical Engineering &nbsp;·&nbsp; UT Austin</div>
+        <ul class="tl-points">
+          <li>Designed and iteratively prototyped a modular coil-winding system in Creo, fabricating components to ±0.3mm tolerance to generate magnetic fields for a silicone 3D printer upgrade</li>
+          <li>Formulated and tested silicone-NdFeB composite, successfully printing a flexible, magnetically-responsive functional prototype</li>
+          <li>Developed 3D-printed GI phantoms with integrated magnetic properties, proving feasibility of soft actuators for capsule robot biomedical testing</li>
+        </ul>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-date">June 2023 – July 2023</div>
+        <div class="tl-role">Venture Capital &amp; AI Research Intern</div>
+        <div class="tl-company">Perot Jain L.P &nbsp;·&nbsp; Dallas, TX</div>
+        <ul class="tl-points">
+          <li>Led data analysis of 7 AI-driven portfolio management solutions to inform firm-wide investment strategies</li>
+          <li>Applied sentiment analysis and statistical modeling to build predictive models for market trend forecasting</li>
+          <li>Benchmarked 5+ deal-sourcing strategies and provided optimization recommendations for due diligence</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ░░░ SKILLS ░░░ -->
+<div class="wrapper" id="skills">
+  <div class="inner section-pad">
+    <div class="section-eyebrow reveal">Technical Toolkit</div>
+    <h2 class="section-title reveal">Skills &amp; <span>Tools</span></h2>
+    <div class="skills-grid">
+      <div class="skill-card reveal">
+        <div class="skill-card-title">CAD / Design</div>
+        <div class="skill-pills">
+          <span class="pill">SolidWorks</span><span class="pill">Creo</span>
+          <span class="pill">CATIA</span><span class="pill">AutoCAD</span>
+          <span class="pill">Autodesk Inventor</span><span class="pill">GD&amp;T</span>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-card-title">Simulation &amp; Analysis</div>
+        <div class="skill-pills">
+          <span class="pill">Ansys Fluent</span><span class="pill">CFD</span>
+          <span class="pill">FEA</span><span class="pill">MATLAB</span>
+          <span class="pill">Structural Analysis</span>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-card-title">Mechanical Design &amp; Structures</div>
+        <div class="skill-pills">
+          <span class="pill">Mechanism Design</span><span class="pill">Structural Loading</span>
+          <span class="pill">Shear &amp; Bending Analysis</span>
+          <span class="pill">Tolerance Stack-up</span><span class="pill">Iterative Prototyping</span>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-card-title">Programming</div>
+        <div class="skill-pills">
+          <span class="pill">Python</span><span class="pill">SQL</span>
+          <span class="pill">C++</span><span class="pill">MATLAB</span>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-card-title">Manufacturing</div>
+        <div class="skill-pills">
+          <span class="pill">Composite Layup (3-ply)</span><span class="pill">3D Printing</span>
+          <span class="pill">Precision Fabrication</span><span class="pill">Epoxy / Resin Systems</span>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-card-title">Methods &amp; Process</div>
+        <div class="skill-pills">
+          <span class="pill">Root Cause Analysis</span><span class="pill">RCCA</span>
+          <span class="pill">Failure Mode Analysis</span>
+          <span class="pill">Data-Driven Design</span><span class="pill">Technical Documentation</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ░░░ CONTACT ░░░ -->
+<div class="wrapper alt-bg" id="contact">
+  <div class="inner section-pad">
+    <div class="contact-wrap">
+      <div class="section-eyebrow reveal" style="justify-content:center">Let's Connect</div>
+      <h2 class="section-title reveal" style="text-align:center">Get In <span>Touch</span></h2>
+      <p class="contact-subtitle reveal">Open to internships, research collaborations, and engineering challenges that demand precision. Let's build something that operates at the edge of what's possible.</p>
+      <div class="contact-links reveal">
+        <a href="mailto:aadith.perumbala@gmail.com" class="contact-link">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
+          aadith.perumbala@gmail.com
+        </a>
+        <a href="https://linkedin.com/in/aadithp" target="_blank" class="contact-link">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+          linkedin.com/in/aadithp
+        </a>
+        <a href="tel:4695349039" class="contact-link">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.16 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.11 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 8.91a16 16 0 0 0 6.29 6.29l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          (469) 534-9039
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div>© 2026 <span>Aadith Perumbala</span> &nbsp;·&nbsp; Mechanical Engineering @ UT Austin</div>
+  <div>Built with precision, not shortcuts.</div>
+</footer>
+
+<!-- ░░░ MODAL ░░░ -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal" id="modal">
+    <div class="modal-close">
+      <button class="modal-close-btn" id="modal-close-btn" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════
+// PROJECT DATA
+// ════════════════════════════════════════════════════
+const PROJECTS = [
+  {
+    icon: '🌬️', badge: 'Active Aerodynamics', category: 'mechanical',
+    title: 'Active Carbon Composite Fin for Crosswind Mitigation',
+    org: 'Independent R&D Project',
+    metrics: ['Ansys Fluent CFD', 'k-ω SST Turbulence Model', 'NACA Profile Sweep', '0°–30° AoA Sweep', 'Phase 2: FEA In Progress', 'CFRP Laminate Design'],
+    images: ['fin (1).png', 'fin (2).png', 'fin.png'],
+    desc: `An ongoing R&D project developing a carbon composite vertical fin with an active angle-of-attack (AoA) adjustment system to generate controlled lateral aerodynamic force counteracting crosswind-induced yaw moments on a ground vehicle.
+
+<strong>Phase 1, Airfoil Design & CFD (Ansys Fluent) ✓ Complete:</strong> Conducted a systematic sweep of symmetric and cambered NACA profiles (NACA 0012, 0018, 4412, and 64-series) to identify the optimal cross-section for high lateral force coefficient at moderate AoA with minimal drag. Ran Ansys Fluent simulations at road-representative Reynolds numbers (Re = 1×10⁶ – 5×10⁶), sweeping angle of attack from 0° to 20° and crosswind yaw angles from 0° to 30° to characterize C<sub>L</sub>, C<sub>D</sub>, and yaw moment as functions of fin angle. Applied the k-ω SST turbulence model for accurate boundary layer separation and adverse pressure gradient prediction near the trailing edge at high AoA. Built structured C-type meshes in Ansys Meshing with near-wall inflation layers (y⁺ ≈ 1) for resolved boundary layer physics.
+
+<strong>Phase 2, Structural Analysis & Composite Design (Ansys Mechanical + ACP) 🔄 In Progress:</strong> Transferring Fluent pressure distributions as surface loads into Ansys Mechanical for FEA under peak aerodynamic conditions. Designing the CFRP laminate in Ansys ACP (Composite PrepPost), optimizing ply stack sequence and fiber orientations for maximum bending stiffness and torsional rigidity at minimum mass, with tip deflection, ply stress fields, and Tsai-Wu first-ply failure evaluation underway.`,
+    tags: ['Ansys Fluent', 'Ansys Mechanical', 'Ansys ACP', 'CFD', 'FEA', 'NACA Airfoil', 'k-ω SST', 'Carbon Fiber', 'Composite Design', 'Active Aerodynamics', 'Aeroelastics']
+  },
+  {
+    icon: '🚀', badge: 'Aerodynamics', category: 'mechanical',
+    title: 'Solar Car Aeroshell CFD Optimization',
+    org: 'Longhorn Racing Solar · UT Austin',
+    metrics: ['68% Drag Reduction', 'Cd ≈ 0.10', '−32% Frontal Area', '105+ CFD Runs'],
+    images: ['cfd optimiz (1).png', 'cfd optimiz (2).png', 'cfd optimiz (3).png'],
+    desc: `Led full aeroshell optimization through 105+ Ansys Fluent CFD iterations. Validated a bi-directional airfoil top shell paired with a narrow bottom shell, cutting frontal cross-sectional area by 32% and driving drag coefficient to approximately 0.10, a 68% improvement over baseline. The design was iterated by analyzing pressure distribution, boundary layer separation, and wake dynamics at competition speeds.
+
+<strong>From Simulation to Hardware:</strong> The optimized geometry was exported as a parametric SolidWorks surface model and handed directly to the structures team for FEA validation and to the manufacturing team for composite mold tooling. Every CFD run informed a physical design decision, from internal spar placement to mold split line location, creating a direct, traceable link between simulation output and the physical shell that raced at competition.`,
+    tags: ['Ansys Fluent', 'CFD', 'Airfoil Design', 'Aerodynamics', 'Pressure Analysis', 'SolidWorks']
+  },
+  {
+    icon: '✈️', badge: 'Aerospace', category: 'mechanical',
+    title: 'Aircraft Payload Pylon & Release Mechanism',
+    org: 'Texas Flight, Design Build Fly · UT Austin',
+    metrics: ['12+ Pylon Iterations', '14+ Release Iterations', 'Flight Tested', 'Weight Optimized'],
+    images: ['pylon release (1).png', 'pylon release (2).png', 'pylon release (3).png'],
+    desc: `Designed and flight-tested a structural pylon through 12+ iterations, refining geometry and material selection to support payload while maintaining airframe compatibility and clearance with the release mechanism. Developed a custom payload release mechanism through 14+ design-test cycles to ensure smooth, reliable deployment during flight operations. Balanced structural integrity requirements against critical weight limitations using material tradeoff analysis.
+
+<strong>Prototyping & Iteration:</strong> Each pylon revision was fabricated and bench-tested for load-bearing capacity before advancing to airframe integration. The release mechanism went through 14+ physical build-test-redesign cycles, evaluating deployment force, actuation timing, and reliability under simulated flight loads. Failures at each stage directly informed the next design revision, compressing the iteration loop and locking a final configuration that cleared pre-flight checks and performed cleanly in actual flight operations.`,
+    tags: ['Aerospace Structures', 'Weight Optimization', 'Iterative Design', 'Flight Testing', 'Payload Systems', 'Prototyping']
+  },
+  {
+    icon: '🏗️', badge: 'Composite Manufacturing', category: 'manufacturing',
+    title: 'Aeroshell Composite Layup & Fabrication',
+    org: 'Longhorn Racing Solar · UT Austin',
+    metrics: ['3-Ply Carbon Fiber Layup', 'Vacuum Bagged', 'Calibrated Epoxy Ratios', 'Structural Uniformity Verified'],
+    images: ['Screenshot 2026-05-24 192746.png', 'Screenshot 2026-05-24 192806.png', 'Screenshot 2026-05-24 192908.png'],
+    desc: `Manufactured the lightweight carbon fiber composite enclosures for the solar car aeroshell using a wet hand-layup process over female mold tooling machined from the CFD-optimized shell geometry. Executed a 3-ply carbon fiber layup sequence, controlling fiber orientation at each ply to balance in-plane stiffness, bending strength, and torsional rigidity while keeping laminate thickness, and therefore mass, to a minimum. Carefully calibrated epoxy-to-hardener mixing ratios and monitored resin distribution ply-by-ply to ensure complete fiber wet-out without excess resin adding dead weight. Applied vacuum bagging to consolidate the laminate stack, evacuate entrapped air and voids, and achieve uniform compaction pressure across the complex doubly-curved surface, directly determining surface finish quality, dimensional accuracy against the aerodynamic design intent, and structural consistency across the shell.
+
+<strong>Fabrication Process:</strong> The layup sequence began with mold surface preparation and release agent application, followed by ply-by-ply carbon fabric placement with fiber angle verification at each layer. Resin was mixed to precise weight ratios, applied by hand, and worked through each ply before bagging. After cure, the shell was demoulded, trimmed to final edge geometry, and dimensionally inspected against the SolidWorks master model. Structural consistency was verified by tap-testing the cured laminate to identify any delaminations or resin-rich zones before assembly.`,
+    tags: ['Carbon Fiber', 'Composite Layup', 'Vacuum Bagging', 'Epoxy Systems', 'Mold Tooling', 'Wet Layup', 'Manufacturing', 'Quality Inspection']
+  },
+  {
+    icon: '📐', badge: '3D Surface Design', category: 'mechanical',
+    title: 'Solar Car Aeroshell 3D Surface Modeling',
+    org: 'Longhorn Racing Solar · UT Austin',
+    metrics: ['Compound-Curve Surfaces', 'Mold-Ready Geometry', 'CFD-Compatible Export', 'Full Parametric Model'],
+    images: ['surfaceModel1 (1).png', 'surfaceModel1 (2).png'],
+    desc: `Developed the full 3D surface model of the solar car aeroshell in SolidWorks, translating CFD-optimized cross-sectional profiles and planform geometry into a watertight, manufacturable CAD body. Built the shell using advanced surface modeling techniques, lofted surfaces, boundary surfaces, and filled surfaces guided by spline-defined section curves, to achieve smooth compound curvature across the top shell, canopy integration, and underbody. Enforced geometric continuity (G1 tangency and G2 curvature continuity) at all panel junctions to eliminate surface breaks that would disrupt airflow and create stress concentrations in the laminate. Ran draft analysis throughout to confirm moldability and ensure the geometry could be cleanly demoulded from the female composite tooling.
+
+<strong>From Model to Mold:</strong> The finalized surface model was handed off as master geometry for CNC machining of the female composite mold tooling. Every spline adjustment and draft angle decision made during CAD directly determined how cleanly the physical shell could be pulled from the mold, making surface modeling and manufacturing process planning inseparable. The model also served as the reference geometry for CFD meshing and structural FEA, tying simulation and fabrication to a single source of truth.`,
+    tags: ['SolidWorks', 'Surface Modeling', 'Lofted Surfaces', 'Spline Design', 'Draft Analysis', 'Mold Tooling', 'CAD']
+  },
+  {
+    icon: '⚙️', badge: 'Mechanical Design', category: 'mechanical',
+    title: 'Dual Rotary Latch & Bowden Cable Release System',
+    org: 'Longhorn Racing Solar · UT Austin',
+    metrics: ['6-Latch System', 'FEA Validated', 'Bowden Actuation', 'SolidWorks Design'],
+    images: ['rotary latch (1).png', 'rotary latch (2).png', 'rotary latch (3).png'],
+    desc: `Engineered a dual rotary latching mechanism with 6 alternating-aligned latches for solar car shell-to-frame stability. Applied FEA to calculate shear and bending forces under dynamic loading and determined optimal structural placement for each latch. Developed a Bowden cable actuation system with custom-designed SolidWorks frame tabs to enable single-handed, reliable top-shell release during pit stops and maintenance.
+
+<strong>Prototyping & Fit Validation:</strong> The latching mechanism was 3D printed and dry-fitted to the car frame to validate engagement geometry and clearances before committing to material selection. Bowden cable routing was physically laid out and adjusted through multiple iterations to eliminate binding across the full range of shell flex under load. The final hardware was machined from aluminum, installed on the race vehicle, and validated under static loading to confirm latch retention force and release actuation before competition.`,
+    tags: ['SolidWorks', 'FEA', 'Mechanism Design', 'Structural Analysis', 'Latching Systems', 'Prototyping']
+  },
+  {
+    icon: '🔩', badge: 'Suspension Design', category: 'mechanical',
+    title: 'Anti-Droop Suspension Mechanism',
+    org: 'Longhorn Racing Solar · UT Austin',
+    metrics: ['Droop Travel Controlled', 'FEA Validated', 'Adjustable System', 'Unsprung Mass Minimized'],
+    images: ['anti droop (1).png', 'anti droop (2).png'],
+    desc: `Designed a mechanical anti-droop mechanism to precisely limit the downward wheel travel on the solar car's suspension. Unconstrained droop at the car's ultra-low ride height risks aeroshell contact with the road surface and collapses the carefully optimized underbody aero geometry, both catastrophic outcomes at competition speeds. Engineered a hard-stop linkage system integrated into the suspension A-arm assembly, applying FEA to calculate peak tensile and bending loads at maximum droop extension across bump and cornering load cases. Determined optimal bracket attachment points to minimize moment arms and stress concentrations. Balanced droop travel limits against required bump travel to preserve road-holding compliance, and selected lightweight materials to minimize unsprung mass, directly protecting tire contact patch and ride consistency across the race distance.
+
+<strong>Fabrication & Fitment:</strong> The anti-droop bracket was machined from aluminum stock and installed on the A-arm assembly, then tested through full suspension travel, both bump and droop, to verify hard-stop engagement and confirm zero binding throughout the intended range. Adjustment slots were incorporated into the final design to allow droop limit fine-tuning in the field without requiring suspension disassembly, a critical feature for race-day setup flexibility.`,
+    tags: ['SolidWorks', 'FEA', 'Suspension Design', 'Mechanism Design', 'Structural Analysis', 'Weight Optimization', 'Fabrication']
+  },
+  {
+    icon: '🔬', badge: 'Research', category: 'manufacturing',
+    title: 'Magnetic Silicone 3D Printer & Biomedical Phantoms',
+    org: 'Walker Dept. of ME · UT Austin Research',
+    metrics: ['±0.3mm Tolerance', 'NdFeB Composite', 'Biomedical Phantoms', 'Soft Actuators'],
+    images: ['biomedical project 3d printer (1).png', 'biomedical project 3d printer (2).png', 'biomedical project 3d printer (3).png', 'biomedical project 3d printer (4).png', 'biomedical project 3d printer (5).png'],
+    desc: `Designed a modular coil-winding system in Creo to upgrade a silicone 3D printer for magnetic-field-assisted printing, fabricating all components to ±0.3mm tolerance. Formulated a novel silicone-NdFeB (Neodymium Iron Boron) composite, successfully printing a flexible, magnetically-responsive prototype. Developed 3D-printed gastrointestinal tract phantoms with integrated magnetic properties to validate soft actuator designs for next-generation capsule robot biomedical testing.
+
+<strong>Build & Testing:</strong> The coil-winding system components were machined and assembled onto the printer frame, with magnetic field uniformity validated using a Hall effect sensor array before any composite printing began. The silicone-NdFeB composite was formulated and tested across multiple cure cycles, tuning NdFeB particle concentration and cure temperature to achieve consistent, repeatable magnetic response in the printed material. The GI tract phantom geometry was modeled in SolidWorks, sliced for the custom printer, and fabricated in a single continuous print run, demonstrating the fully integrated capability of the upgraded system from material formulation through final part.`,
+    tags: ['Creo', 'SolidWorks', '3D Printing', 'Composite Materials', 'Biomedical Engineering', 'Soft Actuators', 'NdFeB', 'Precision Fabrication']
+  },
+  {
+    icon: '☀️', badge: 'Power Systems', category: 'mechanical',
+    title: 'Solar Array Layout & Cell Optimization',
+    org: 'Longhorn Racing Solar · UT Austin',
+    metrics: ['Array Coverage Maximized', 'Partial Shade Mitigation', 'String Configuration Optimized', 'MPPT Integrated'],
+    images: ['array (1).png', 'array (2).png', 'array (3).png', 'array (4).png'],
+    desc: `Optimized the photovoltaic array layout across the curved aeroshell surface to maximize energy generation over a race day. Analyzed irradiance distribution across the non-flat, compound-curved shell at varying sun elevation and azimuth angles, accounting for competition route orientation and time-of-day irradiance profiles that shift throughout a multi-day event. Engineered cell string configurations and bypass diode placement to mitigate partial shading losses, a critical challenge where a single shaded cell can choke an entire string's output via the current-matching constraint of series connections. Evaluated series vs. parallel module interconnection tradeoffs for mismatch loss and wiring weight, and designed the layout in coordination with the MPPT controller to ensure the array reliably tracks peak power point under dynamic speed, shading, and irradiance conditions during racing.
+
+<strong>Physical Integration:</strong> The finalized cell layout was physically mapped onto the aeroshell surface and each cell string bonded to the curved substrate in sequence, with careful attention to alignment and adhesive coverage on the compound-curve geometry. Bypass diode placement and cable routing were coordinated with the aeroshell structure to minimize wiring mass, eliminate chafe points, and keep connections accessible for in-field inspection and repair during the race.`,
+    tags: ['Photovoltaics', 'MPPT', 'Power Systems', 'Array Layout', 'Irradiance Analysis', 'Bypass Diodes', 'Electrical Design', 'System Integration']
+  },
+  {
+    icon: '⚡', badge: 'Energy Systems', category: 'software',
+    title: 'Wind Turbine Blade Damage Classification System',
+    org: 'RWE Clean Energy · Internship',
+    metrics: ['End-to-End Pipeline', '3 Core Docs Updated', 'Rules Engine', 'Failure Mode Analysis'],
+    noImages: true,
+    desc: 'Developed an end-to-end automated system to categorize internal wind turbine blade damages. Built a rules engine grounded in composite failure modes, aerodynamic and structural design principles. Updated 3 core technical documents, created new technician training materials, and iterated the critical logic system to align with business risk tolerance, covering damage types from leading edge erosion to delamination and structural cracks.',
+    tags: ['Composites', 'Failure Mode Analysis', 'Root Cause Analysis', 'RCCA', 'Rules Engine']
+  },
+  {
+    icon: '📊', badge: 'Data Engineering', category: 'software',
+    title: 'Turbine Maintenance Prioritization Algorithm',
+    org: 'RWE Clean Energy · Internship',
+    metrics: ['10,000+ Records', '3 Priority Tiers', 'Quantitative Model', 'RAPTR System'],
+    noImages: true,
+    desc: 'Analyzed a 10,000+ record backlog of overdue maintenance notifications using SQL and Python. Evaluated RAPTR system failures to understand root patterns in the backlog. Defined 3 prioritization options with quantitative scoring frameworks and performed a comparative evaluation to develop a simplified, defensible triage algorithm for turbine failures and repairs across the wind fleet.',
+    tags: ['Python', 'SQL', 'RAPTR', 'Data Analysis', 'Algorithm Design', 'Wind Energy']
+  },
+  {
+    icon: '⚽', badge: 'Robotics & Control', category: 'software',
+    title: 'Soccer Goal Robotics Control System',
+    org: 'Principles of Engineering, Frisco ISD',
+    metrics: ['VEX Robotics Platform', 'RobotC Programming', 'Light Sensor Goal Detection', 'Score Tracking & Reset Logic', '10-Second Flickering Goal Indicator'],
+    desc: `Designed and programmed an autonomous control system for a VEX robotics soccer goal capable of detecting when a ball crosses the goal line, distinguishing it from human players, triggering a timed light response, tracking score, and resetting for a new game.
+
+<strong>Detection Logic:</strong> Light sensors were calibrated to a resting ambient value. The system differentiated a fast-moving ball from slower-moving players using sensor thresholds and timing logic coded in <strong>RobotC</strong>. On a valid goal, an LED activated in a flickering pattern for exactly 10 seconds.
+
+<strong>Score Tracking & Reset:</strong> Variables in RobotC maintained a running score count, incrementing on each valid goal. A physical reset mechanism cleared the score for a new match. The project provided foundational experience with embedded control logic, sensor integration, and event-driven programming.`,
+    images: ['soccerGoal (1).png', 'soccerGoal (2).png', 'soccerGoal (3).png'],
+    tags: ['RobotC', 'VEX Robotics', 'Sensor Integration', 'Light Sensors', 'Embedded Control', 'Event-Driven Logic', 'Score Tracking', 'Robotics']
+  }
+];
+
+// ════════════════════════════════════════════════════
+// RENDER PROJECT CARDS
+// ════════════════════════════════════════════════════
+const grid = document.getElementById('projects-grid');
+
+const imgPlaceholder = `
+  <div class="modal-img-placeholder">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+    Add Photo
+  </div>`;
+
+function buildImagesHTML(proj) {
+  if (proj.noImages) return '';
+  if (proj.images && proj.images.length > 0) {
+    const imgs = proj.images.map(src =>
+      `<div class="modal-img-real"><img src="${src}" alt="${proj.title}" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:10px;display:block;"></div>`
+    ).join('');
+    const remaining = Math.max(0, 3 - proj.images.length);
+    return imgs + imgPlaceholder.repeat(remaining);
+  }
+  return imgPlaceholder.repeat(3);
+}
+
+function getImageGridStyle(proj) {
+  const n = proj.images ? proj.images.length : 0;
+  if (n >= 5) return 'grid-template-columns: 1fr 1fr 1fr;';
+  if (n === 4) return 'grid-template-columns: 1fr 1fr;';
+  return '';
+}
+
+function renderCards(cat) {
+  const filtered = cat === 'all' ? PROJECTS : PROJECTS.filter(p => p.category === cat);
+  grid.style.transition = 'opacity 0.18s ease';
+  grid.style.opacity = '0';
+  setTimeout(() => {
+    grid.innerHTML = '';
+    filtered.forEach((p, i) => {
+      const realIdx = PROJECTS.indexOf(p);
+      const metricsHTML = p.metrics.map(m =>
+        `<span class="metric"><span class="metric-dot"></span>${m}</span>`
+      ).join('');
+      const card = document.createElement('div');
+      card.className = 'project-card';
+      card.style.transitionDelay = `${i * 45}ms`;
+      card.innerHTML = `
+        <div class="project-header">
+          <div class="project-icon">${p.icon}</div>
+          <span class="project-badge">${p.badge}</span>
+        </div>
+        <div class="project-title">${p.title}</div>
+        <div class="project-org">${p.org}</div>
+        <div class="metrics">${metricsHTML}</div>
+        <div class="card-open-hint">
+          View Project
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>`;
+      card.addEventListener('click', () => openModal(realIdx));
+      grid.appendChild(card);
+    });
+    grid.style.opacity = '1';
+    // Trigger visible state for scroll-reveal on cards
+    requestAnimationFrame(() => {
+      grid.querySelectorAll('.project-card').forEach((el, i) => {
+        setTimeout(() => el.classList.add('visible'), i * 45 + 10);
+      });
+    });
+  }, 180);
+}
+
+// ════════════════════════════════════════════════════
+// MODAL
+// ════════════════════════════════════════════════════
+const backdrop = document.getElementById('modal-backdrop');
+const modalBody = document.getElementById('modal-body');
+const closeBtn  = document.getElementById('modal-close-btn');
+
+function openModal(i) {
+  const p = PROJECTS[i];
+  const metricsHTML = p.metrics.map(m =>
+    `<div class="modal-metric"><div class="modal-metric-dot"></div>${m}</div>`
+  ).join('');
+  const tagsHTML = p.tags.map(t => `<span class="modal-tag">${t}</span>`).join('');
+  modalBody.innerHTML = `
+    <div class="modal-header">
+      <div class="modal-icon">${p.icon}</div>
+      <span class="modal-badge">${p.badge}</span>
+    </div>
+    <div class="modal-title">${p.title}</div>
+    <div class="modal-org">${p.org}</div>
+
+    ${p.noImages ? '' : `<div class="modal-section-label">Project Images</div><div class="modal-images" style="${getImageGridStyle(p)}">${buildImagesHTML(p)}</div>`}
+
+    <div class="modal-divider"></div>
+    <div class="modal-section-label">Overview</div>
+    <div class="modal-desc">${p.desc}</div>
+
+    <div class="modal-divider"></div>
+    <div class="modal-section-label">Key Metrics</div>
+    <div class="modal-metrics">${metricsHTML}</div>
+
+    <div class="modal-divider"></div>
+    <div class="modal-section-label">Tools & Technologies</div>
+    <div class="modal-tags">${tagsHTML}</div>`;
+  backdrop.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  backdrop.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+closeBtn.addEventListener('click', closeModal);
+backdrop.addEventListener('click', e => { if (e.target === backdrop) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// ════════════════════════════════════════════════════
+// CANVAS, Particle Network + Crystal Ripple
+// ════════════════════════════════════════════════════
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let W, H;
+
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const PARTICLE_COUNT = 55;
+const particles = Array.from({ length: PARTICLE_COUNT }, () => ({
+  x: Math.random() * 1920, y: Math.random() * 900,
+  vx: (Math.random() - 0.5) * 0.35,
+  vy: (Math.random() - 0.5) * 0.35,
+  r: 1.2 + Math.random() * 1.2
+}));
+
+class Crystal {
+  constructor(x, y) {
+    this.x = x; this.y = y; this.s = 1;
+    this.maxS = 28 + Math.random() * 44;
+    this.alpha = 0.55 + Math.random() * 0.2;
+    this.rot = Math.random() * Math.PI * 0.5;
+    this.rotSpeed = (Math.random() - 0.5) * 0.018;
+    this.aspect = 0.55 + Math.random() * 0.25;
+  }
+  update() {
+    this.s += (this.maxS - this.s) * 0.055;
+    this.alpha *= 0.962;
+    this.rot += this.rotSpeed;
+  }
+  draw() {
+    if (this.alpha < 0.005) return;
+    const hw = this.s, hh = this.s * this.aspect;
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.rot);
+    ctx.strokeStyle = `rgba(200,200,200,${this.alpha})`;
+    ctx.lineWidth = 0.8;
+    ctx.globalAlpha = this.alpha;
+    ctx.beginPath();
+    ctx.moveTo(0, -hh); ctx.lineTo(hw, 0);
+    ctx.lineTo(0, hh);  ctx.lineTo(-hw, 0);
+    ctx.closePath(); ctx.stroke();
+    ctx.globalAlpha = this.alpha * 0.4;
+    ctx.beginPath();
+    ctx.moveTo(0, -hh); ctx.lineTo(hw * 0.5, hh * 0.5);
+    ctx.moveTo(0, -hh); ctx.lineTo(-hw * 0.5, hh * 0.5);
+    ctx.moveTo(-hw, 0); ctx.lineTo(hw * 0.5, hh * 0.5);
+    ctx.moveTo(hw, 0);  ctx.lineTo(-hw * 0.5, hh * 0.5);
+    ctx.stroke();
+    ctx.rotate(Math.PI / 4);
+    ctx.globalAlpha = this.alpha * 0.15;
+    ctx.beginPath();
+    ctx.moveTo(0, -hw); ctx.lineTo(hw * 0.7, 0);
+    ctx.lineTo(0, hw);  ctx.lineTo(-hw * 0.7, 0);
+    ctx.closePath(); ctx.stroke();
+    ctx.restore();
+  }
+  get dead() { return this.alpha < 0.005; }
+}
+
+const crystals = [];
+let lastCrystalTime = 0;
+window.addEventListener('mousemove', e => {
+  if (Date.now() - lastCrystalTime > 38) {
+    crystals.push(new Crystal(e.clientX, e.clientY));
+    lastCrystalTime = Date.now();
+  }
+});
+
+function loop() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+    if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(180,180,180,0.45)';
+    ctx.fill();
+  });
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const d  = Math.sqrt(dx * dx + dy * dy);
+      if (d < 130) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(160,160,160,${0.13 * (1 - d / 130)})`;
+        ctx.lineWidth = 0.6;
+        ctx.stroke();
+      }
+    }
+  }
+  for (let i = crystals.length - 1; i >= 0; i--) {
+    crystals[i].update();
+    crystals[i].draw();
+    if (crystals[i].dead) crystals.splice(i, 1);
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+
+// ════════════════════════════════════════════════════
+// CUSTOM CURSOR
+// ════════════════════════════════════════════════════
+const dot  = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+(function animCursor() {
+  dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+  rx += (mx - rx) * 0.12;    ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animCursor);
+})();
+
+// ════════════════════════════════════════════════════
+// SCROLL REVEAL
+// ════════════════════════════════════════════════════
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal, .tl-item').forEach(el => revealObs.observe(el));
+
+// ════════════════════════════════════════════════════
+// TAB FILTER
+// ════════════════════════════════════════════════════
+document.querySelectorAll('.proj-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.proj-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    renderCards(tab.dataset.cat);
+  });
+});
+
+renderCards('all');
+</script>
+</body>
+</html>
